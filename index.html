@@ -2301,8 +2301,9 @@ function loginRender(){const L=$('login');if(!L||loginDone)return;const B=L.quer
   if(DB===false){B.innerHTML='<p class="lmut">Modo simulador</p><button class="lbtn" id="lGo">Entrar no simulador</button>';$('lGo').onclick=entra;$('lGo').focus();return}
   if(MENTOR){B.innerHTML='<p class="lrole">Área do mentor</p><button class="lbtn" id="lGo">Entrar no simulador</button><button class="lbtn2" id="lPor">Abrir portal da mentoria</button>';$('lGo').onclick=entra;$('lPor').onclick=()=>{entra();mOpen()};$('lGo').focus();return}
   if(myProf){B.innerHTML='<p class="lrole">Área do aluno</p><p class="lnm"></p><button class="lbtn" id="lGo">Entrar</button>';B.querySelector('.lnm').textContent='Olá, '+myProf.nome.split(' ')[0]+'!';$('lGo').onclick=entra;$('lGo').focus();return}
-  if(B.dataset.s==='cod')return;B.dataset.s='cod';
-  B.innerHTML=`<p class="lrole">Área do aluno</p><label class="lmut" for="lCod">Código de acesso enviado pelo mentor</label><input id="lCod" maxlength="12" autocomplete="off" placeholder="EX.: K7M2Q9TXPA" value="${esc(myCode)}"><button class="lbtn" id="lAt">Entrar</button><p class="lmsg" id="lMsg" role="status"></p><button class="llink" id="lSkip">Usar só o simulador</button>${SITE?'<button class="llink" id="lMent">Sou o mentor</button>':''}`;
+  if(SITE&&/mentor/i.test(location.hash)&&!B.dataset.s){mentorLogin();return}
+  if(B.dataset.s==='cod'||B.dataset.s==='ment')return;B.dataset.s='cod';
+  B.innerHTML=`<p class="lrole">Área do aluno</p><label class="lmut" for="lCod">Código de acesso enviado pelo mentor</label><input id="lCod" maxlength="12" autocomplete="off" placeholder="EX.: K7M2Q9TXPA" value="${esc(myCode)}"><button class="lbtn" id="lAt">Entrar</button><p class="lmsg" id="lMsg" role="status"></p><button class="llink" id="lSkip">Usar só o simulador</button>`;
   $('lCod').focus();$('lCod').onkeydown=e=>{if(e.key==='Enter')$('lAt').click()};
   $('lAt').onclick=async()=>{const c=$('lCod').value.trim().toUpperCase();if(!c){$('lMsg').textContent='Digite seu código.';return}$('lMsg').textContent='Verificando…';myCode=c;await carregaPerfil();
     if(myProf){LS.set('mCode',c);usoTick(true);B.dataset.s='';loginRender()}else{myCode='';$('lMsg').textContent='Código não encontrado. Confira com seu mentor.'}};
@@ -2386,11 +2387,11 @@ async function certOpen(id){const p=ALU[id];if(!p)return;let ov=$('certOv');if(o
 
 /* ---------- login do mentor (versão site) ---------- */
 function mentorLogin(){const B=$('login').querySelector('.lbox');B.dataset.s='ment';
-  B.innerHTML=`<p class="lrole">Área do mentor</p><label class="lmut" for="lEm">E-mail</label><input id="lEm" type="email" autocomplete="username"><label class="lmut" for="lPw">Senha</label><input id="lPw" type="password" autocomplete="current-password"><button class="lbtn" id="lIn">Entrar</button><button class="lbtn2" id="lUp">Criar acesso do mentor (primeira vez)</button><p class="lmsg" id="lMsg" role="status"></p><button class="llink" id="lBack">Voltar</button>`;
-  $('lEm').focus();$('lPw').onkeydown=e=>{if(e.key==='Enter')$('lIn').click()};$('lBack').onclick=()=>{B.dataset.s='';loginRender()};
+  B.innerHTML=`<p class="lrole">Área do mentor</p><label class="lmut" for="lEm">E-mail</label><input id="lEm" type="email" autocomplete="username"><label class="lmut" for="lPw">Senha</label><input id="lPw" type="password" autocomplete="current-password"><button class="lbtn" id="lIn">Entrar</button><p class="lmsg" id="lMsg" role="status"></p><button class="llink" id="lBack">Voltar</button>`;
+  $('lEm').focus();$('lPw').onkeydown=e=>{if(e.key==='Enter')$('lIn').click()};$('lBack').onclick=()=>{history.replaceState(null,'',location.pathname);B.dataset.s='';loginRender()};
   const go=async up=>{const em=$('lEm').value.trim(),pw=$('lPw').value;if(!em||pw.length<8){$('lMsg').textContent='Informe o e-mail e uma senha com pelo menos 8 caracteres.';return}
     $('lMsg').textContent=up?'Criando acesso…':'Entrando…';try{const r=await window.PT_AUTH(em,pw,up);$('lMsg').textContent=r;if(r==='ok')location.reload()}catch(e){$('lMsg').textContent='Não foi possível entrar agora.'}};
-  $('lIn').onclick=()=>go(false);$('lUp').onclick=()=>go(true)}
+  $('lIn').onclick=()=>go(false)}
 if(SITE){const h=document.querySelector('#mentor .mhead');const b=document.createElement('button');b.className='wbt';b.textContent='Sair da conta';b.style.marginLeft='8px';b.hidden=true;h.appendChild(b);
   b.onclick=async()=>{await window.PT_LOGOUT();location.reload()};setInterval(()=>{b.hidden=!MENTOR},2000)}
 
